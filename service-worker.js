@@ -1,13 +1,13 @@
-const CACHE_NAME='lefe-home-v27-0-2';
+const CACHE_NAME='lefe-home-v27-0-3';
 
 const ARQUIVOS=[
   './',
   './index.html',
-  './style.css?v=27.0.2',
-  './app.js?v=27.0.2',
-  './manifest.json?v=27.0.2',
-  './assets/icon-192.png?v=27.0.2',
-  './assets/icon-512.png?v=27.0.2',
+  './style.css?v=27.0.3',
+  './app.js?v=27.0.3',
+  './manifest.json?v=27.0.3',
+  './assets/icon-192.png?v=27.0.3',
+  './assets/icon-512.png?v=27.0.3',
   './assets/casal-login.png',
   './assets/leticia-home.png',
   './assets/fernando-home.png'

@@ -8,7 +8,7 @@ let sessao={
 let moduloAtual=null;
 let subtelaModulo=null;
 
-const LEFE_APP_VERSION='27.0.2';
+const LEFE_APP_VERSION='27.0.3';
 
 // Cache leve em memória para o módulo Casa.
 // Evita novas leituras da API ao trocar de aba rapidamente.
@@ -63,9 +63,9 @@ document.addEventListener('DOMContentLoaded',()=>{
 if('serviceWorker' in navigator){
   window.addEventListener('load',async()=>{
     try{
-      const reg=await navigator.serviceWorker.register('./service-worker.js?v=27.0.2');
+      const reg=await navigator.serviceWorker.register('./service-worker.js?v=27.0.3');
       await reg.update();
-      console.log('LeFe Home PWA v27.0.2 ativo.',reg.scope);
+      console.log('LeFe Home PWA v27.0.3 ativo.',reg.scope);
     }catch(err){
       console.warn('Falha ao registrar PWA:',err);
     }
@@ -264,17 +264,74 @@ async function abrirModulo(modulo){
    FINANCEIRO
 ========================================================= */
 
+let financeiroCalendarioEstado={
+  ano:new Date().getFullYear(),
+  mes:new Date().getMonth(),
+  diaSelecionado:null
+};
+
 async function renderFinanceiro(c){
   subtelaModulo=null;
-  const ref=referenciaAtual();
 
-  const [resumo,lista]=await Promise.all([
+  const ano=financeiroCalendarioEstado.ano;
+  const mes=financeiroCalendarioEstado.mes;
+  const ref=referenciaMesFinanceiro(ano,mes);
+  const inicio=chaveDataLocalFront(new Date(ano,mes,1));
+  const fim=chaveDataLocalFront(new Date(ano,mes+1,0));
+
+  // A listagem recalcula os status (inclusive ATRASADO) antes de
+  // o calendário consultar os mesmos lançamentos por vencimento.
+  const lista=await chamarApi({action:'listarFinanceiro',token:sessao.token,referencia:ref});
+  assertOk(lista);
+
+  const [resumo,calendario]=await Promise.all([
     chamarApi({action:'resumoFinanceiro',token:sessao.token,referencia:ref}),
-    chamarApi({action:'listarFinanceiro',token:sessao.token,referencia:ref})
+    chamarApi({action:'listarCalendario',token:sessao.token,inicio,fim})
   ]);
 
   assertOk(resumo);
-  assertOk(lista);
+  assertOk(calendario);
+
+  const lancamentosCalendario=(calendario.dados?.eventos||[])
+    .filter(x=>x.origem==='FINANCEIRO')
+    .filter(x=>String(x.status||'').toUpperCase()!=='CANCELADO');
+
+  const hoje=chaveDataLocalFront(new Date());
+  if(!financeiroCalendarioEstado.diaSelecionado ||
+     !String(financeiroCalendarioEstado.diaSelecionado).startsWith(`${ano}-${String(mes+1).padStart(2,'0')}`)){
+    financeiroCalendarioEstado.diaSelecionado=(hoje>=inicio&&hoje<=fim)?hoje:inicio;
+  }
+
+  const diasSemana=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
+  const primeiro=(new Date(ano,mes,1).getDay()+6)%7;
+  const ultimo=new Date(ano,mes+1,0).getDate();
+  const porDia={};
+  lancamentosCalendario.forEach(x=>{
+    const chave=chaveDataLocalFront(x.data);
+    if(!chave)return;
+    (porDia[chave]??=[]).push(x);
+  });
+
+  let celulas='';
+  for(let i=0;i<primeiro;i++) celulas+='<div class="cal-vazio-dia"></div>';
+  for(let d=1;d<=ultimo;d++){
+    const chave=chaveDataLocalFront(new Date(ano,mes,d));
+    const doDia=porDia[chave]||[];
+    const classes=[
+      chave===hoje?'hoje':'',
+      chave===financeiroCalendarioEstado.diaSelecionado?'selecionado':''
+    ].filter(Boolean).join(' ');
+    celulas+=`<button type="button" class="cal-dia${classes?' '+classes:''}" data-fin-cal-dia="${chave}" aria-label="${d} de ${escAttr(new Date(ano,mes,d).toLocaleDateString('pt-BR',{month:'long'}))}: ${doDia.length} lançamento(s)"><strong>${d}</strong>${doDia.slice(0,3).map(chipFinanceiroCalendario).join('')}${doDia.length>3?`<span class="cal-mais">+${doDia.length-3}</span>`:''}</button>`;
+  }
+
+  const selecionados=(porDia[financeiroCalendarioEstado.diaSelecionado]||[])
+    .sort((a,b)=>String(a.titulo||'').localeCompare(String(b.titulo||''),'pt-BR'));
+  const tituloMes=new Date(ano,mes,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const diaTitulo=financeiroCalendarioEstado.diaSelecionado
+    ?financeiroCalendarioEstado.diaSelecionado.split('-').reverse().join('/')
+    :'';
+  const totalDiaEntradas=selecionados.filter(x=>x.tipo==='RECEITA').reduce((s,x)=>s+Number(x.valor||0),0);
+  const totalDiaSaidas=selecionados.filter(x=>x.tipo!=='RECEITA').reduce((s,x)=>s+Number(x.valor||0),0);
 
   c.innerHTML=
     `<div class="cabecalho-financeiro">
@@ -283,6 +340,27 @@ async function renderFinanceiro(c){
         <button id="btn-nova-despesa" type="button" class="botao-nova-despesa">＋ Despesa</button>
         <button id="btn-nova-receita" type="button" class="botao-nova-receita">＋ Receita</button>
       </div>
+    </div>`+
+    `<div class="painel calendario-principal financeiro-calendario">
+      <div class="cal-navegacao">
+        <button type="button" class="cal-nav" id="fin-cal-mes-anterior" aria-label="Mês anterior">‹</button>
+        <h3>${esc(tituloMes)}</h3>
+        <button type="button" class="cal-nav" id="fin-cal-mes-proximo" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="financeiro-cal-acoes"><button type="button" class="botao-cal-secundario" id="fin-cal-hoje">Hoje</button></div>
+      <div class="cal-dias-semana">${diasSemana.map(x=>`<span>${x}</span>`).join('')}</div>
+      <div class="cal-grade">${celulas}</div>
+      <div class="financeiro-legenda">
+        <span><i class="legenda-atrasada"></i>Atrasada</span>
+        <span><i class="legenda-a-pagar"></i>A pagar</span>
+        <span><i class="legenda-a-receber"></i>A receber</span>
+        <span><i class="legenda-liquidada"></i>Quitada/recebida</span>
+      </div>
+    </div>`+
+    `<div class="painel financeiro-dia-painel">
+      <div class="painel-titulo"><h3>📌 Dia selecionado — ${diaTitulo}</h3><span>${selecionados.length}</span></div>
+      ${selecionados.length?`<div class="financeiro-dia-totais"><span class="verde">Entradas: ${moeda(totalDiaEntradas)}</span><span class="vermelho">Saídas: ${moeda(totalDiaSaidas)}</span></div>`:''}
+      <div class="lista-modulo">${selecionados.length?selecionados.map(itemFinanceiroDia).join(''):'<div class="vazio">Nenhuma conta ou recebimento previsto neste dia.</div>'}</div>
     </div>`+
     `<div class="cards-resumo">
       <div class="card-resumo"><small>Entradas</small><strong class="verde">${moeda(resumo.dados.entradas)}</strong></div>
@@ -305,6 +383,52 @@ async function renderFinanceiro(c){
     await renderNovaReceita(c);
   });
 
+  $('fin-cal-mes-anterior').onclick=async()=>{
+    financeiroCalendarioEstado.mes--;
+    if(financeiroCalendarioEstado.mes<0){financeiroCalendarioEstado.mes=11;financeiroCalendarioEstado.ano--;}
+    financeiroCalendarioEstado.diaSelecionado=null;
+    await renderFinanceiro(c);
+  };
+  $('fin-cal-mes-proximo').onclick=async()=>{
+    financeiroCalendarioEstado.mes++;
+    if(financeiroCalendarioEstado.mes>11){financeiroCalendarioEstado.mes=0;financeiroCalendarioEstado.ano++;}
+    financeiroCalendarioEstado.diaSelecionado=null;
+    await renderFinanceiro(c);
+  };
+  $('fin-cal-hoje').onclick=async()=>{
+    const d=new Date();
+    financeiroCalendarioEstado.ano=d.getFullYear();
+    financeiroCalendarioEstado.mes=d.getMonth();
+    financeiroCalendarioEstado.diaSelecionado=chaveDataLocalFront(d);
+    await renderFinanceiro(c);
+    rolarModuloTopo();
+  };
+  c.querySelectorAll('[data-fin-cal-dia]').forEach(btn=>{
+    btn.onclick=async()=>{
+      financeiroCalendarioEstado.diaSelecionado=btn.dataset.finCalDia;
+      await renderFinanceiro(c);
+    };
+  });
+
+  c.querySelectorAll('[data-fin-dia-liquidar-id]').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      const id=btn.dataset.finDiaLiquidarId;
+      const calendarioItem=lancamentosCalendario.find(x=>String(x.id)===String(id));
+      if(!calendarioItem)return toast('Lançamento não encontrado.');
+      const itemLista=(lista.dados||[]).find(x=>String(x.id)===String(id));
+      const item=itemLista||{
+        id:calendarioItem.id,
+        tipo:calendarioItem.tipo,
+        descricao:calendarioItem.titulo,
+        categoria:calendarioItem.descricao,
+        valor:calendarioItem.valor,
+        vencimento:calendarioItem.data,
+        status:calendarioItem.status
+      };
+      await renderRegistrarPagamento(c,item);
+    });
+  });
+
   c.querySelectorAll('[data-liquidar-id]').forEach(btn=>{
     btn.addEventListener('click',async()=>{
       const id=btn.dataset.liquidarId;
@@ -313,6 +437,45 @@ async function renderFinanceiro(c){
       await renderRegistrarPagamento(c,item);
     });
   });
+}
+
+function chipFinanceiroCalendario(x){
+  const tipo=String(x.tipo||'DESPESA').toUpperCase();
+  const status=String(x.status||'').toUpperCase();
+  const classe=classeStatusFinanceiroCalendario(status);
+  const sinal=tipo==='RECEITA'?'↑':'↓';
+  const titulo=String(x.titulo||'Lançamento').trim();
+  return `<span class="cal-chip financeiro ${classe}" title="${escAttr(titulo)} — ${escAttr(status.replaceAll('_',' '))}">${sinal} ${esc(titulo).slice(0,15)}</span>`;
+}
+
+function classeStatusFinanceiroCalendario(status){
+  return ({
+    ATRASADO:'financeiro-atrasado',
+    A_PAGAR:'financeiro-a-pagar',
+    A_RECEBER:'financeiro-a-receber',
+    PAGO:'financeiro-liquidado',
+    RECEBIDO:'financeiro-liquidado'
+  })[String(status||'').toUpperCase()]||'financeiro-outro';
+}
+
+function itemFinanceiroDia(x){
+  const ehReceita=String(x.tipo||'').toUpperCase()==='RECEITA';
+  const status=String(x.status||'').toUpperCase();
+  const podeLiquidar=(ehReceita&&status==='A_RECEBER')||(!ehReceita&&['A_PAGAR','ATRASADO'].includes(status));
+  const nomeStatus=status.replaceAll('_',' ');
+  const data=x.data?dataBR(x.data):'';
+  const textoBotao=ehReceita?'💰 Registrar recebimento':'💳 Registrar pagamento';
+  return `<div class="item-lista item-financeiro">
+    <div class="info-item-financeiro">
+      <div class="descricao">${ehReceita?'🟢':'🔴'} ${esc(x.titulo||'Sem descrição')}</div>
+      <div class="meta">${esc(x.descricao||'')}${x.descricao?' • ':''}${ehReceita?'Receita prevista':'Despesa'}${data?' • '+esc(data):''}</div>
+      <span class="badge ${status.toLowerCase().replaceAll('_','')}">${esc(nomeStatus||'SEM STATUS')}</span>
+    </div>
+    <div class="lado-item-financeiro">
+      <div class="valor ${ehReceita?'verde':'vermelho'}">${ehReceita?'+ ':'- '}${moeda(x.valor)}</div>
+      ${podeLiquidar?`<button class="botao-pagar" type="button" data-fin-dia-liquidar-id="${escAttr(x.id)}">${textoBotao}</button>`:''}
+    </div>
+  </div>`;
 }
 
 function itemFinanceiro(x){
@@ -373,8 +536,9 @@ async function renderNovaDespesa(c){
     // Mantém categorias padrão para que o cadastro continue disponível.
   }
 
-  const ref=referenciaAtual();
+  const ref=referenciaMesFinanceiro(financeiroCalendarioEstado.ano,financeiroCalendarioEstado.mes);
   const refInput=ref.split('/').reverse().join('-');
+  const vencimentoPadrao=financeiroCalendarioEstado.diaSelecionado||chaveDataLocalFront(new Date(financeiroCalendarioEstado.ano,financeiroCalendarioEstado.mes,1));
 
   c.innerHTML=
     cabecalho('💸','Nova despesa','Cadastre uma nova conta ou gasto')+
@@ -400,7 +564,7 @@ async function renderNovaDespesa(c){
 
       <label class="campo-pagamento">
         <span>📅 Vencimento *</span>
-        <input id="despesa-vencimento" type="date" value="${dataInputHoje()}" required>
+        <input id="despesa-vencimento" type="date" value="${escAttr(vencimentoPadrao)}" required>
         <small class="ajuda-campo">Se a data já passou, a conta será criada como atrasada.</small>
       </label>
 
@@ -520,8 +684,9 @@ async function renderNovaReceita(c){
     // Mantém categorias padrão para que o cadastro continue disponível.
   }
 
-  const ref=referenciaAtual();
+  const ref=referenciaMesFinanceiro(financeiroCalendarioEstado.ano,financeiroCalendarioEstado.mes);
   const refInput=ref.split('/').reverse().join('-');
+  const vencimentoPadrao=financeiroCalendarioEstado.diaSelecionado||chaveDataLocalFront(new Date(financeiroCalendarioEstado.ano,financeiroCalendarioEstado.mes,1));
 
   c.innerHTML=
     cabecalho('💰','Nova receita','Cadastre uma entrada de dinheiro')+
@@ -547,7 +712,7 @@ async function renderNovaReceita(c){
 
       <label class="campo-pagamento">
         <span>📅 Data prevista *</span>
-        <input id="receita-vencimento" type="date" value="${dataInputHoje()}" required>
+        <input id="receita-vencimento" type="date" value="${escAttr(vencimentoPadrao)}" required>
         <small class="ajuda-campo">A receita será criada como A RECEBER até você registrar o recebimento.</small>
       </label>
 
@@ -2488,6 +2653,10 @@ function referenciaAtual(){
   const d=new Date();
   const m=String(d.getMonth()+1).padStart(2,'0');
   return `${m}/${d.getFullYear()}`;
+}
+
+function referenciaMesFinanceiro(ano,mes){
+  return `${String(Number(mes)+1).padStart(2,'0')}/${Number(ano)}`;
 }
 
 function dataInputHoje(){

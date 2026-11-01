@@ -1727,3 +1727,31 @@ body.modal-aberto{overflow:hidden}
     justify-content:flex-start;
   }
 }
+
+/* =========================================================
+   LEFE HOME V27.0.3 — CALENDÁRIO DENTRO DO FINANCEIRO
+========================================================= */
+.financeiro-calendario{margin-top:2px}
+.financeiro-cal-acoes{display:flex;justify-content:flex-end;margin:-3px 0 9px}
+.financeiro-legenda{display:flex;flex-wrap:wrap;gap:8px 13px;margin-top:11px;padding-top:10px;border-top:1px solid #303030}
+.financeiro-legenda span{display:inline-flex;align-items:center;gap:5px;color:#bbb;font-size:10px;white-space:nowrap}
+.financeiro-legenda i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.legenda-atrasada{background:#ef4444}
+.legenda-a-pagar{background:#f59e0b}
+.legenda-a-receber{background:#22c55e}
+.legenda-liquidada{background:#38bdf8}
+.cal-chip.financeiro-atrasado{background:#7f1d1d;color:#fee2e2}
+.cal-chip.financeiro-a-pagar{background:#854d0e;color:#fef3c7}
+.cal-chip.financeiro-a-receber{background:#14532d;color:#dcfce7}
+.cal-chip.financeiro-liquidado{background:#164e63;color:#e0f2fe}
+.cal-chip.financeiro-outro{background:#3b3b3b;color:#eee}
+.financeiro-dia-painel{margin-top:12px}
+.financeiro-dia-totais{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;margin:-1px 0 10px;font-size:11px;font-weight:700}
+.financeiro-dia-painel .item-financeiro{border-color:#3a3a3a}
+.financeiro-dia-painel .item-financeiro .descricao{line-height:1.25}
+@media(max-width:420px){
+  .financeiro-legenda{gap:8px 10px}
+  .financeiro-legenda span{font-size:9px}
+  .financeiro-calendario .cal-dia{min-height:68px}
+  .financeiro-calendario .cal-vazio-dia{min-height:68px}
+}
