@@ -38,3 +38,6 @@ Não colocar arquivos `.gs` no GitHub.
 
 ## Observação sobre links
 A busca automática depende dos metadados que a loja disponibiliza e pode ser bloqueada por algumas lojas. Quando isso acontecer, o formulário continua permitindo preencher os dados manualmente.
+
+## Atualização V27.0.5
+Abertura responsiva em tela cheia, imagem do casal reenquadrada em 16:9 e carregamento com duração mínima de aproximadamente 4,2 segundos. Consulte `README-V27.0.5.md`.

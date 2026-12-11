@@ -8,25 +8,42 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LeFe Home">
   <title>LeFe Home</title>
-  <link rel="manifest" href="manifest.json?v=27.0.4">
-  <link rel="apple-touch-icon" href="assets/icon-192.png?v=27.0.4">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=27.0.4">
-  <link rel="stylesheet" href="style.css?v=27.0.4">
+  <link rel="manifest" href="manifest.json?v=27.0.5">
+  <link rel="apple-touch-icon" href="assets/icon-192.png?v=27.0.5">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=27.0.5">
+  <link rel="stylesheet" href="style.css?v=27.0.5">
 </head>
 <body>
-  <!-- Tela de abertura exibida antes do login ou da home salva. -->
+  <!-- Tela de abertura responsiva exibida antes do login ou da home salva. -->
   <section id="tela-carregamento" class="splash-screen" role="status" aria-live="polite">
     <div class="splash-poster">
-      <img
-        id="splash-imagem"
-        class="splash-art"
-        src="assets/lefe-home-splash.webp"
-        alt="Fernando e Letícia com os recursos do LeFe Home"
-        fetchpriority="high"
-        decoding="async"
-      >
-      <!-- Cobre a barra estática que já faz parte da arte e recebe a barra real. -->
-      <div class="splash-progress-mask" aria-hidden="true"></div>
+      <header class="splash-brand">
+        <h1>LeFe <span>Home</span></h1>
+        <p>Fernando &amp; Letícia</p>
+      </header>
+
+      <div class="splash-hero">
+        <img
+          id="splash-imagem"
+          class="splash-art"
+          src="assets/lefe-home-casal.webp"
+          alt="Fernando e Letícia"
+          fetchpriority="high"
+          decoding="async"
+        >
+      </div>
+
+      <p class="splash-tagline">Organização, planejamento e cuidado com a nossa casa.</p>
+
+      <div class="splash-feature-grid" aria-label="Recursos do LeFe Home">
+        <div class="splash-feature"><span aria-hidden="true">🏠</span><small>Casa &amp; rotina</small></div>
+        <div class="splash-feature"><span aria-hidden="true">🛒</span><small>Mercado &amp; compras</small></div>
+        <div class="splash-feature"><span aria-hidden="true">💰</span><small>Contas &amp; pagamentos</small></div>
+        <div class="splash-feature"><span aria-hidden="true">📅</span><small>Agenda &amp; tarefas</small></div>
+        <div class="splash-feature"><span aria-hidden="true">📊</span><small>Controle financeiro</small></div>
+        <div class="splash-feature"><span aria-hidden="true">🧾</span><small>Comprovantes</small></div>
+      </div>
+
       <div class="splash-progress-content">
         <div
           id="splash-progress"
@@ -43,6 +60,11 @@
           <span id="splash-progress-text">Preparando seu espaço...</span>
           <strong id="splash-progress-percent">8%</strong>
         </div>
+      </div>
+
+      <div class="splash-verse">
+        “Entrega o teu caminho ao Senhor; confia nEle, e Ele tudo fará.”
+        <strong>Salmos 37:5</strong>
       </div>
     </div>
   </section>
@@ -99,6 +121,6 @@
   </section>
 
   <div id="toast" class="toast escondido"></div>
-  <script src="app.js?v=27.0.4"></script>
+  <script src="app.js?v=27.0.5"></script>
 </body>
 </html>
