@@ -1,18 +1,19 @@
-const CACHE_NAME='lefe-home-v27-0-6';
+const CACHE_NAME='lefe-home-v27-0-7';
 
 const ARQUIVOS=[
   './',
   './index.html',
-  './style.css?v=27.0.6',
-  './app.js?v=27.0.6',
-  './manifest.json?v=27.0.6',
-  './assets/icon-192.png?v=27.0.6',
-  './assets/icon-512.png?v=27.0.6',
+  './style.css?v=27.0.7',
+  './app.js?v=27.0.7',
+  './manifest.json?v=27.0.7',
+  './assets/icon-192.png?v=27.0.7',
+  './assets/icon-512.png?v=27.0.7',
   './assets/casal-login.png',
   './assets/lefe-home-casal.webp',
   './assets/lefe-home-splash.webp',
   './assets/lefe-home-splash-v27-0-6.webp',
   './assets/casal-login-v27-0-6.webp',
+  './assets/casal-login-v27-0-7.webp',
   './assets/leticia-home.png',
   './assets/fernando-home.png'
 ];

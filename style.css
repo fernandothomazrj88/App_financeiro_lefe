@@ -1758,7 +1758,9 @@ body.modal-aberto{overflow:hidden}
 
 
 /* =========================================================
-   LEFE HOME V27.0.6 — PÔSTER ORIGINAL EM TELA CHEIA
+   LEFE HOME V27.0.7 — PÔSTER INTEGRAL + FUNDO FULLSCREEN
+   O pôster permanece inteiro; o fundo desfocado preenche
+   as áreas extras do viewport sem recortar a arte original.
 ========================================================= */
 .splash-screen{
   position:fixed;
@@ -1788,29 +1790,30 @@ body.modal-aberto{overflow:hidden}
   pointer-events:none;
 }
 .splash-screen::before{
-  z-index:-2;
+  /* Deve ficar ACIMA do fundo preto do container, não atrás dele. */
+  z-index:0;
   background-image:url("assets/lefe-home-splash-v27-0-6.webp");
   background-position:center;
   background-size:cover;
-  filter:blur(24px) brightness(.38) saturate(1.08);
+  filter:blur(24px) brightness(.46) saturate(1.08);
   transform:scale(1.08);
-  opacity:.72;
+  opacity:.94;
 }
 .splash-screen::after{
-  z-index:-1;
-  background:radial-gradient(ellipse at center,rgba(8,3,1,.10) 0%,rgba(0,0,0,.36) 65%,rgba(0,0,0,.72) 100%);
+  z-index:1;
+  background:radial-gradient(ellipse at center,rgba(8,3,1,.08) 0%,rgba(0,0,0,.28) 65%,rgba(0,0,0,.58) 100%);
 }
 .splash-poster{
   position:relative;
-  z-index:1;
+  z-index:2;
   flex:none;
   width:min(100vw,calc(100dvh * .666667),520px);
   aspect-ratio:2/3;
   max-height:100dvh;
   margin:auto;
   overflow:hidden;
-  background:#030201;
-  box-shadow:0 0 46px rgba(0,0,0,.44);
+  background:transparent;
+  box-shadow:0 0 46px rgba(0,0,0,.30);
 }
 .splash-poster-art{
   display:block;

@@ -8,7 +8,7 @@ let sessao={
 let moduloAtual=null;
 let subtelaModulo=null;
 
-const LEFE_APP_VERSION='27.0.6';
+const LEFE_APP_VERSION='27.0.7';
 
 // Cache leve em memória para o módulo Casa.
 // Evita novas leituras da API ao trocar de aba rapidamente.
@@ -150,9 +150,9 @@ document.addEventListener('DOMContentLoaded',()=>{
 if('serviceWorker' in navigator){
   window.addEventListener('load',async()=>{
     try{
-      const reg=await navigator.serviceWorker.register('./service-worker.js?v=27.0.6');
+      const reg=await navigator.serviceWorker.register('./service-worker.js?v=27.0.7');
       await reg.update();
-      console.log('LeFe Home PWA v27.0.6 ativo.',reg.scope);
+      console.log('LeFe Home PWA v27.0.7 ativo.',reg.scope);
     }catch(err){
       console.warn('Falha ao registrar PWA:',err);
     }
