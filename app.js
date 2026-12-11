@@ -8,7 +8,7 @@ let sessao={
 let moduloAtual=null;
 let subtelaModulo=null;
 
-const LEFE_APP_VERSION='27.0.3';
+const LEFE_APP_VERSION='27.0.4';
 
 // Cache leve em memória para o módulo Casa.
 // Evita novas leituras da API ao trocar de aba rapidamente.
@@ -53,19 +53,70 @@ async function prepararAtualizacaoLeFe(){
   }
 }
 
+const LEFE_SPLASH_MIN_MS=1700;
+const LEFE_SPLASH_INICIO=Date.now();
+let lefeSplashProgresso=8;
+
+function atualizarCarregamentoLeFe(valor,mensagem){
+  const progresso=Math.max(lefeSplashProgresso,Math.min(100,Math.round(Number(valor)||0)));
+  lefeSplashProgresso=progresso;
+  const barra=document.getElementById('splash-progress');
+  const preenchimento=document.getElementById('splash-progress-fill');
+  const texto=document.getElementById('splash-progress-text');
+  const percentual=document.getElementById('splash-progress-percent');
+  if(preenchimento) preenchimento.style.width=progresso+'%';
+  if(barra) barra.setAttribute('aria-valuenow',String(progresso));
+  if(percentual) percentual.textContent=progresso+'%';
+  if(texto&&mensagem) texto.textContent=mensagem;
+}
+
+function aguardarImagemAberturaLeFe(){
+  const imagem=document.getElementById('splash-imagem');
+  if(!imagem||imagem.complete) return Promise.resolve();
+  return new Promise(resolve=>{
+    imagem.addEventListener('load',resolve,{once:true});
+    imagem.addEventListener('error',resolve,{once:true});
+  });
+}
+
+function finalizarCarregamentoLeFe(){
+  const tempoDecorrido=Date.now()-LEFE_SPLASH_INICIO;
+  const tempoRestante=Math.max(0,LEFE_SPLASH_MIN_MS-tempoDecorrido);
+  const esperaMinima=new Promise(resolve=>setTimeout(resolve,tempoRestante));
+
+  Promise.all([aguardarImagemAberturaLeFe(),esperaMinima]).then(()=>{
+    atualizarCarregamentoLeFe(100,'Tudo pronto!');
+    setTimeout(()=>{
+      const splash=document.getElementById('tela-carregamento');
+      if(!splash) return;
+      splash.classList.add('splash-finalizando');
+      setTimeout(()=>{
+        splash.classList.add('escondido');
+        splash.setAttribute('aria-hidden','true');
+      },560);
+    },260);
+  });
+}
+
+atualizarCarregamentoLeFe(12,'Preparando seu espaço...');
+
 document.addEventListener('DOMContentLoaded',()=>{
-  // A limpeza de cache/atualização do PWA acontece em segundo plano.
-  // Assim o app pode mostrar a tela imediatamente, sem esperar o Service Worker.
+  // As etapas acompanham a preparação real da interface e dos seus controles.
+  atualizarCarregamentoLeFe(28,'Preparando a experiência LeFe...');
   iniciarApp();
+  atualizarCarregamentoLeFe(86,'Organizando tudo para vocês...');
+
+  // Atualização do PWA/cache em segundo plano, sem bloquear o acesso.
   prepararAtualizacaoLeFe();
+  finalizarCarregamentoLeFe();
 });
 
 if('serviceWorker' in navigator){
   window.addEventListener('load',async()=>{
     try{
-      const reg=await navigator.serviceWorker.register('./service-worker.js?v=27.0.3');
+      const reg=await navigator.serviceWorker.register('./service-worker.js?v=27.0.4');
       await reg.update();
-      console.log('LeFe Home PWA v27.0.3 ativo.',reg.scope);
+      console.log('LeFe Home PWA v27.0.4 ativo.',reg.scope);
     }catch(err){
       console.warn('Falha ao registrar PWA:',err);
     }
@@ -73,11 +124,13 @@ if('serviceWorker' in navigator){
 }
 
 function iniciarApp(){
+  atualizarCarregamentoLeFe(42,'Configurando os recursos...');
   configurarLogin();
   configurarLogout();
   configurarModulos();
   $('btn-voltar').addEventListener('click',voltarModuloOuHome);
   $('btn-logout-modulo').addEventListener('click',sair);
+  atualizarCarregamentoLeFe(76,'Preparando seu acesso...');
   if(sessao.token&&sessao.usuario) abrirHome(); else abrirLogin();
 }
 

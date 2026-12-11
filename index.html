@@ -8,13 +8,46 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LeFe Home">
   <title>LeFe Home</title>
-  <link rel="manifest" href="manifest.json?v=27.0.3">
-  <link rel="apple-touch-icon" href="assets/icon-192.png?v=27.0.3">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=27.0.3">
-  <link rel="stylesheet" href="style.css?v=27.0.3">
+  <link rel="manifest" href="manifest.json?v=27.0.4">
+  <link rel="apple-touch-icon" href="assets/icon-192.png?v=27.0.4">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=27.0.4">
+  <link rel="stylesheet" href="style.css?v=27.0.4">
 </head>
 <body>
-  <section id="tela-login" class="tela tela-login">
+  <!-- Tela de abertura exibida antes do login ou da home salva. -->
+  <section id="tela-carregamento" class="splash-screen" role="status" aria-live="polite">
+    <div class="splash-poster">
+      <img
+        id="splash-imagem"
+        class="splash-art"
+        src="assets/lefe-home-splash.webp"
+        alt="Fernando e Letícia com os recursos do LeFe Home"
+        fetchpriority="high"
+        decoding="async"
+      >
+      <!-- Cobre a barra estática que já faz parte da arte e recebe a barra real. -->
+      <div class="splash-progress-mask" aria-hidden="true"></div>
+      <div class="splash-progress-content">
+        <div
+          id="splash-progress"
+          class="splash-progress-track"
+          role="progressbar"
+          aria-label="Carregamento do LeFe Home"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="8"
+        >
+          <span id="splash-progress-fill" style="width:8%"></span>
+        </div>
+        <div class="splash-progress-info">
+          <span id="splash-progress-text">Preparando seu espaço...</span>
+          <strong id="splash-progress-percent">8%</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tela-login" class="tela tela-login escondido">
     <div class="login-box">
       <div class="marca-login"><h1>LeFe <span>Home</span></h1><p>Fernando & Letícia</p></div>
       <div class="login-ilustracao">
@@ -66,6 +99,6 @@
   </section>
 
   <div id="toast" class="toast escondido"></div>
-  <script src="app.js?v=27.0.3"></script>
+  <script src="app.js?v=27.0.4"></script>
 </body>
 </html>

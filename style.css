@@ -1755,3 +1755,112 @@ body.modal-aberto{overflow:hidden}
   .financeiro-calendario .cal-dia{min-height:68px}
   .financeiro-calendario .cal-vazio-dia{min-height:68px}
 }
+
+
+/* =========================================================
+   LEFE HOME V27.0.4 — TELA DE ABERTURA ANTES DO LOGIN
+========================================================= */
+.splash-screen{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(85,29,5,.34) 0%,rgba(23,8,2,.42) 42%,rgba(2,2,2,.98) 82%),
+    #030201;
+  opacity:1;
+  transition:opacity .56s ease;
+  isolation:isolate;
+}
+.splash-screen::before,
+.splash-screen::after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  width:min(76vw,520px);
+  aspect-ratio:1;
+  border:1px solid rgba(237,112,20,.12);
+  border-radius:50%;
+  box-shadow:0 0 55px rgba(237,112,20,.08),inset 0 0 55px rgba(237,112,20,.05);
+}
+.splash-screen::after{width:min(94vw,660px);border-color:rgba(237,112,20,.07)}
+.splash-poster{
+  position:relative;
+  flex:0 0 auto;
+  width:min(100%,520px,66.6667dvh);
+  aspect-ratio:2 / 3;
+  overflow:hidden;
+  background:#050302;
+  box-shadow:0 18px 80px rgba(0,0,0,.55);
+}
+.splash-art{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  background:#050302;
+}
+.splash-progress-mask{
+  position:absolute;
+  z-index:2;
+  left:0;
+  right:0;
+  top:76.2%;
+  height:9.5%;
+  background:linear-gradient(180deg,rgba(5,3,2,.985),#050302 42%,rgba(5,3,2,.985));
+  pointer-events:none;
+}
+.splash-progress-content{
+  position:absolute;
+  z-index:3;
+  left:16.8%;
+  top:78.35%;
+  width:66.4%;
+  color:#fff;
+}
+.splash-progress-track{
+  width:100%;
+  height:clamp(11px,3.4vw,18px);
+  overflow:hidden;
+  border:1px solid rgba(255,232,211,.86);
+  border-radius:999px;
+  background:linear-gradient(180deg,#312b28,#171412);
+  box-shadow:0 0 12px rgba(237,112,20,.22),inset 0 1px 3px rgba(0,0,0,.9);
+}
+.splash-progress-track span{
+  display:block;
+  width:8%;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#f36b08 0%,#ff8a00 68%,#ffc04b 100%);
+  box-shadow:0 0 12px rgba(255,119,0,.8);
+  transition:width .42s cubic-bezier(.22,.8,.28,1);
+}
+.splash-progress-info{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:7px;
+  margin-top:1.15%;
+  font-size:clamp(9px,2.5vw,13px);
+  line-height:1.25;
+  text-shadow:0 1px 5px #000;
+}
+.splash-progress-info span{font-weight:700;white-space:nowrap}
+.splash-progress-info strong{color:#ff7900;font-size:1.08em;font-weight:900}
+.splash-finalizando{opacity:0;pointer-events:none}
+@media(max-height:620px){
+  .splash-poster{width:min(88vw,66.6667dvh)}
+}
+@media(prefers-reduced-motion:reduce){
+  .splash-screen,.splash-progress-track span{transition:none}
+}

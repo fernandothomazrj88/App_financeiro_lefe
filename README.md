@@ -1,7 +1,11 @@
-# LeFe Home V16
+# LeFe Home V27.0.4
 
-## Novidade
-Módulo **🛍️ Compras Planejadas**.
+## Novidades desta versão
+- Tela de abertura ilustrada antes do login ou da home com sessão salva.
+- Barra de carregamento dinâmica, sincronizada com a preparação da interface e o carregamento da arte.
+- Nova arte otimizada em `assets/lefe-home-splash.webp` e adicionada ao pré-cache do PWA.
+
+## Módulo **🛍️ Compras Planejadas**
 
 Serve para guardar compras futuras sem exigir data de compra.
 
