@@ -8,7 +8,7 @@ let sessao={
 let moduloAtual=null;
 let subtelaModulo=null;
 
-const LEFE_APP_VERSION='27.0.5';
+const LEFE_APP_VERSION='27.0.6';
 
 // Cache leve em memória para o módulo Casa.
 // Evita novas leituras da API ao trocar de aba rapidamente.
@@ -53,7 +53,7 @@ async function prepararAtualizacaoLeFe(){
   }
 }
 
-const LEFE_SPLASH_MIN_MS=4200;
+const LEFE_SPLASH_MIN_MS=6500;
 const LEFE_SPLASH_INICIO=Date.now();
 let lefeSplashProgresso=8;
 
@@ -88,12 +88,13 @@ function finalizarCarregamentoLeFe(){
   const tempoDecorrido=Date.now()-LEFE_SPLASH_INICIO;
   const tempoRestante=Math.max(0,LEFE_SPLASH_MIN_MS-tempoDecorrido);
   const inicioAnimacao=Date.now();
+  const progressoInicial=lefeSplashProgresso;
 
   const progressoSuave=new Promise(resolve=>{
     const atualizarEtapa=()=>{
       const decorrido=Date.now()-inicioAnimacao;
       const fracao=tempoRestante>0?Math.min(1,decorrido/tempoRestante):1;
-      const alvo=86+Math.round(fracao*10);
+      const alvo=progressoInicial+Math.round(fracao*(96-progressoInicial));
       let mensagem='Organizando seus espaços...';
 
       if(fracao>=.72) mensagem='Conferindo contas, compras e rotina...';
@@ -137,9 +138,9 @@ atualizarCarregamentoLeFe(10,'Preparando seu espaço...');
 
 document.addEventListener('DOMContentLoaded',()=>{
   // As etapas acompanham a preparação real da interface e dos seus controles.
-  atualizarCarregamentoLeFe(22,'Preparando a experiência LeFe...');
+  atualizarCarregamentoLeFe(18,'Preparando a experiência LeFe...');
   iniciarApp();
-  atualizarCarregamentoLeFe(86,'Organizando tudo para vocês...');
+  atualizarCarregamentoLeFe(44,'Organizando tudo para vocês...');
 
   // Atualização do PWA/cache em segundo plano, sem bloquear o acesso.
   prepararAtualizacaoLeFe();
@@ -149,9 +150,9 @@ document.addEventListener('DOMContentLoaded',()=>{
 if('serviceWorker' in navigator){
   window.addEventListener('load',async()=>{
     try{
-      const reg=await navigator.serviceWorker.register('./service-worker.js?v=27.0.5');
+      const reg=await navigator.serviceWorker.register('./service-worker.js?v=27.0.6');
       await reg.update();
-      console.log('LeFe Home PWA v27.0.5 ativo.',reg.scope);
+      console.log('LeFe Home PWA v27.0.6 ativo.',reg.scope);
     }catch(err){
       console.warn('Falha ao registrar PWA:',err);
     }
@@ -159,13 +160,13 @@ if('serviceWorker' in navigator){
 }
 
 function iniciarApp(){
-  atualizarCarregamentoLeFe(42,'Configurando os recursos...');
+  atualizarCarregamentoLeFe(28,'Configurando os recursos...');
   configurarLogin();
   configurarLogout();
   configurarModulos();
   $('btn-voltar').addEventListener('click',voltarModuloOuHome);
   $('btn-logout-modulo').addEventListener('click',sair);
-  atualizarCarregamentoLeFe(76,'Preparando seu acesso...');
+  atualizarCarregamentoLeFe(42,'Preparando seu acesso...');
   if(sessao.token&&sessao.usuario) abrirHome(); else abrirLogin();
 }
 

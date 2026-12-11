@@ -8,43 +8,24 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LeFe Home">
   <title>LeFe Home</title>
-  <link rel="manifest" href="manifest.json?v=27.0.5">
-  <link rel="apple-touch-icon" href="assets/icon-192.png?v=27.0.5">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=27.0.5">
-  <link rel="stylesheet" href="style.css?v=27.0.5">
+  <link rel="manifest" href="manifest.json?v=27.0.6">
+  <link rel="apple-touch-icon" href="assets/icon-192.png?v=27.0.6">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=27.0.6">
+  <link rel="stylesheet" href="style.css?v=27.0.6">
 </head>
 <body>
-  <!-- Tela de abertura responsiva exibida antes do login ou da home salva. -->
+  <!-- Tela de abertura: pôster oficial LeFe Home em tela cheia. -->
   <section id="tela-carregamento" class="splash-screen" role="status" aria-live="polite">
-    <div class="splash-poster">
-      <header class="splash-brand">
-        <h1>LeFe <span>Home</span></h1>
-        <p>Fernando &amp; Letícia</p>
-      </header>
-
-      <div class="splash-hero">
-        <img
-          id="splash-imagem"
-          class="splash-art"
-          src="assets/lefe-home-casal.webp"
-          alt="Fernando e Letícia"
-          fetchpriority="high"
-          decoding="async"
-        >
-      </div>
-
-      <p class="splash-tagline">Organização, planejamento e cuidado com a nossa casa.</p>
-
-      <div class="splash-feature-grid" aria-label="Recursos do LeFe Home">
-        <div class="splash-feature"><span aria-hidden="true">🏠</span><small>Casa &amp; rotina</small></div>
-        <div class="splash-feature"><span aria-hidden="true">🛒</span><small>Mercado &amp; compras</small></div>
-        <div class="splash-feature"><span aria-hidden="true">💰</span><small>Contas &amp; pagamentos</small></div>
-        <div class="splash-feature"><span aria-hidden="true">📅</span><small>Agenda &amp; tarefas</small></div>
-        <div class="splash-feature"><span aria-hidden="true">📊</span><small>Controle financeiro</small></div>
-        <div class="splash-feature"><span aria-hidden="true">🧾</span><small>Comprovantes</small></div>
-      </div>
-
-      <div class="splash-progress-content">
+    <div class="splash-poster" aria-label="LeFe Home — organização, rotina, compras e finanças do casal">
+      <img
+        id="splash-imagem"
+        class="splash-poster-art"
+        src="assets/lefe-home-splash-v27-0-6.webp"
+        alt="LeFe Home: casa, rotina, compras, contas, planejamento e Fernando e Letícia."
+        fetchpriority="high"
+        decoding="async"
+      >
+      <div class="splash-progress-overlay" aria-label="Progresso do carregamento">
         <div
           id="splash-progress"
           class="splash-progress-track"
@@ -57,14 +38,9 @@
           <span id="splash-progress-fill" style="width:8%"></span>
         </div>
         <div class="splash-progress-info">
-          <span id="splash-progress-text">Preparando seu espaço...</span>
+          <span id="splash-progress-text">Carregando...</span>
           <strong id="splash-progress-percent">8%</strong>
         </div>
-      </div>
-
-      <div class="splash-verse">
-        “Entrega o teu caminho ao Senhor; confia nEle, e Ele tudo fará.”
-        <strong>Salmos 37:5</strong>
       </div>
     </div>
   </section>
@@ -73,7 +49,7 @@
     <div class="login-box">
       <div class="marca-login"><h1>LeFe <span>Home</span></h1><p>Fernando & Letícia</p></div>
       <div class="login-ilustracao">
-        <img src="assets/casal-login.png" alt="Fernando e Letícia">
+        <img src="assets/casal-login-v27-0-6.webp" alt="Fernando e Letícia">
       </div>
       <form id="form-login" class="form-login">
         <div class="campo-login"><span>👤</span><input id="usuario" type="text" placeholder="Usuário" autocomplete="username" required></div>
@@ -121,6 +97,6 @@
   </section>
 
   <div id="toast" class="toast escondido"></div>
-  <script src="app.js?v=27.0.5"></script>
+  <script src="app.js?v=27.0.6"></script>
 </body>
 </html>
